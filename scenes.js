@@ -16,6 +16,8 @@ const B = (x, y, w, h, f, r = 0, e = '') => `<rect x="${x}" y="${y}" width="${w}
 const P = (d, f, e = '') => `<path d="${d}" fill="${f}" ${e}/>`;
 const L = (d, c, w = 2, e = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
 const T = (x, y, s, t, f, e = '') => `<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="middle" font-weight="700" font-family="'Hiragino Maru Gothic ProN','BIZ UDPGothic','Yu Gothic',sans-serif" ${e}>${t}</text>`;
+// 部品が左右反対でも、文字だけは裏返さない（f は部品の向き）
+const TF = (f, x, y, s, t, c) => `<g transform="translate(${x} 0) scale(${f} 1)">${T(0, y, s, t, c)}</g>`;
 const M = (k, ...c) => `<g data-p="${k}">${c.join('')}</g>`;
 const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const n1 = v => Math.round(v * 10) / 10;
@@ -188,7 +190,7 @@ K.fountain = { v: { n: [1, 3], c: ['#C9CEDB', '#E3B89A'], top: ['ball', 'heart']
   + M('n', p.n > 1 ? L('M0,-34 Q-15,-54 -24,-18 M0,-34 Q15,-54 24,-18', '#A9E4F7', 2.6) : '') + L('M0,-32 V-44', '#A9E4F7', 3) + M('top', p.top === 'ball' ? C(0, -48, 4.5, '#7FD0EE') : heart(0, -49, 5, PNK)) };
 
 /* ---------- 海 ---------- */
-K.fish = { wide: ['c'], v: { c: [ORG, YEL, PNK, '#9BE07A', WHT], sh: ['round', 'long'], st: [0, 1, 2, 3], tl: ['fork', 'fan'], e: ['open', 'shut'], fn: [0, 1] }, g: 'xfs', draw: p => {
+K.fish = { wide: ['c', 'sh'], v: { c: [ORG, YEL, PNK, '#9BE07A', WHT], sh: ['round', 'long'], st: [0, 1, 2, 3], tl: ['fork', 'fan'], e: ['open', 'shut'], fn: [0, 1] }, g: 'xfs', draw: p => {
   const a = p.sh === 'round' ? 17 : 21, b = p.sh === 'round' ? 13 : 8.5, d = { [ORG]: RED, [YEL]: BLU, [PNK]: PUR, '#9BE07A': '#2C8A5A', [WHT]: '#E4483F' }[p.c];
   return M('tl', p.tl === 'fork' ? P(`M${-a + 4},0 L${-a - 12},-10 L${-a - 6},0 L${-a - 12},10Z`, d) : P(`M${-a + 4},0 Q${-a - 6},-14 ${-a - 11},-8 Q${-a - 7},0 ${-a - 11},8 Q${-a - 6},14 ${-a + 4},0Z`, d))
     + M('fn', p.fn ? P(`M-7,${-b + 2} Q0,${-b - 10} 8,${-b + 3}Z`, d) : '') + O(0, 0, a, b, p.c)
@@ -261,7 +263,7 @@ K.fruits = { v: { a: [RED, GRN], bn: [0, 1], gr: [0, 1], bc: [WHT, TEA] }, g: ''
 
 K.plant = { v: { n: [4, 5, 6], pc: [WHT, ORG, BLU], pt: ['none', 'zig'], fl: [0, 1] }, g: '', draw: p => { const a = [-60, -25, 10, 45, -80, 72]; return shadow(16) + rep(p.n, i => M('n', `<g transform="translate(0 -24) rotate(${a[i]})">${P('M0,0 Q-10,-20 0,-40 Q10,-20 0,0Z', i % 2 ? '#3E9E58' : '#2B8C60')}${L('M0,-4 V-32', '#fff', 1, 'opacity=".3"')}</g>`)) + M('fl', p.fl ? C(3, -60, 5.5, PNK) + C(3, -60, 2.2, YEL) : '') + M('pc', P('M-14,-26 H14 L10,0 H-10Z', p.pc)) + M('pt', p.pt === 'zig' ? L('M-11,-13 l4,-5 4,5 4,-5 4,5 4,-5 2,3', p.pc === WHT ? RED : WHT, 1.9) : ''); } };
 
-K.car = { v: { c: [RED, YEL, BLU, GRN], w: [INK, WHT], num: ['1', '3', '7'], tp: [0, 1] }, g: 'xf', draw: p => shadow(24) + M('tp', p.tp ? B(-9, -30, 12, 4, '#8C5A3A', 1) + B(-6, -35, 7, 5, WHT, 1) : '') + M('c', P('M-23,-5 V-13 Q-22,-16 -15,-16 L-10,-26 H6 L13,-16 Q23,-15 23,-9 V-5Z', p.c)) + P('M-7,-23.5 H-3 V-16.5 H-11Z M0,-23.5 H4.6 L9,-16.5 H0Z', '#CFF1FB') + M('w', C(-12, -5, 5, p.w), C(12, -5, 5, p.w)) + C(-12, -5, 2, '#9AA3B5') + C(12, -5, 2, '#9AA3B5') + C(-1, -10, 4.4, WHT) + M('num', T(-1, -7.4, 7.5, p.num, INK)) + C(21, -11, 1.8, '#FFF3B0') };
+K.car = { v: { c: [RED, YEL, BLU, GRN], w: [INK, WHT], num: ['1', '3', '7'], tp: [0, 1] }, g: 'xf', draw: (p, f = 1) => shadow(24) + M('tp', p.tp ? B(-9, -30, 12, 4, '#8C5A3A', 1) + B(-6, -35, 7, 5, WHT, 1) : '') + M('c', P('M-23,-5 V-13 Q-22,-16 -15,-16 L-10,-26 H6 L13,-16 Q23,-15 23,-9 V-5Z', p.c)) + P('M-7,-23.5 H-3 V-16.5 H-11Z M0,-23.5 H4.6 L9,-16.5 H0Z', '#CFF1FB') + M('w', C(-12, -5, 5, p.w), C(12, -5, 5, p.w)) + C(-12, -5, 2, '#9AA3B5') + C(12, -5, 2, '#9AA3B5') + C(-1, -10, 4.4, WHT) + M('num', TF(f, -1, -7.4, 7.5, p.num, INK)) + C(21, -11, 1.8, '#FFF3B0') };
 
 K.robot = { wide: ['c'], v: { c: ['#8FB2D6', '#F0A35E', '#A8D08D'], an: ['one', 'two'], e: ['round', 'square'], bt: [2, 3], arm: ['up', 'down'], m: ['smile', 'flat'] }, g: 'xf', draw: p => shadow(17) + B(-10, -9, 7, 9, '#5B6478', 1.5) + B(3, -9, 7, 9, '#5B6478', 1.5) + M('arm', p.arm === 'up' ? L('M13,-24 L23,-34', '#5B6478', 4) + C(24, -35, 3.6, p.c) : L('M13,-24 L22,-14', '#5B6478', 4) + C(23, -13, 3.6, p.c)) + L('M-13,-24 L-22,-14', '#5B6478', 4) + C(-23, -13, 3.6, p.c)
   + M('an', p.an === 'one' ? L('M0,-51 V-59', '#5B6478', 2) + C(0, -60, 3, RED) : L('M-6,-51 L-9,-59 M6,-51 L9,-59', '#5B6478', 2) + C(-9, -60, 2.6, RED) + C(9, -60, 2.6, RED)) + B(-14, -31, 28, 23, p.c, 4) + B(-12.5, -52, 25, 20, p.c, 5) + B(-9, -48, 18, 12, '#24304F', 3)

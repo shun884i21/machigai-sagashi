@@ -29,7 +29,7 @@ const Puzzle = (() => {
 
   const itemSvg = it => {
     if (it.gone) return '';
-    return `<g transform="translate(${n1(it.x)} ${n1(it.y)}) rotate(${it.r}) scale(${(it.s * it.f).toFixed(3)} ${it.s.toFixed(3)})">${K[it.k].draw(it.p)}</g>`;
+    return `<g transform="translate(${n1(it.x)} ${n1(it.y)}) rotate(${it.r}) scale(${(it.s * it.f).toFixed(3)} ${it.s.toFixed(3)})">${K[it.k].draw(it.p, it.f)}</g>`;
   };
 
   function base(scene, seed) {
